@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="et">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#ffffff">
+  <title>T0iT – leia soodsaid eineid</title>
+  <link rel="manifest" href="app.webmanifest">
+  <link rel="apple-touch-icon" href="images/toit-192.png">
+  <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+  <link rel="stylesheet" href="styles.css">
+  <script src="vendor/leaflet/leaflet.js" defer></script>
+  <script src="translations.js" defer></script>
+  <script src="menu.js" defer></script>
+  <script src="map.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="shell header-inner">
+      <a class="brand" href="#kodu" aria-label="T0iT avaleht" data-i18n-label="brand">T0iT<span class="brand-dot" aria-hidden="true"></span></a>
+      <span class="demo-label" data-i18n="demo">Pakkumised on näitlikud</span>
+    </div>
+  </header>
+
+  <main class="shell">
+    <div id="kodu" data-view>
+      <section class="hero" aria-labelledby="page-title">
+        <div class="hero-copy">
+          <h1 id="page-title" tabindex="-1"><span data-i18n="heroFirst">Soodsad ja</span><br><em data-i18n="heroSecond">toekad eined</em></h1>
+          <p data-i18n="heroDescription">Võrdle söögikohtade hindu ja vaata, mitu kalorit iga portsjon annab.</p>
+          <a class="hero-link" href="#otsing"><span data-i18n="find">Otsi pakkumisi</span> <span aria-hidden="true">↓</span></a>
+        </div>
+        <img class="hero-image" src="images/kana-riis-hero.webp" alt="" width="768" height="512" fetchpriority="high">
+      </section>
+
+      <section class="offers" aria-labelledby="offers-title">
+        <div class="controls" id="otsing">
+          <div class="search-control">
+            <label for="search" data-i18n="searchLabel">Otsi rooga või söögikohta</label>
+            <div class="search-input">
+              <span class="search-icon" aria-hidden="true"></span>
+              <input id="search" type="search" placeholder="Näiteks kana või söögikoha nimi" aria-controls="offer-list">
+            </div>
+          </div>
+          <div class="sort-control">
+            <label for="sort" data-i18n="sort">Järjesta</label>
+            <select id="sort" aria-controls="offer-list">
+              <option value="price" data-i18n="price">Odavaim enne</option>
+              <option value="calories" data-i18n="calories">Rohkem kaloreid</option>
+              <option value="value" data-i18n="value">Rohkem kcal euro eest</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="section-heading">
+          <h2 id="offers-title" data-i18n="offers">Pakkumised</h2>
+          <p id="result-count" role="status"></p>
+        </div>
+        <ul class="offer-list" id="offer-list"></ul>
+        <div class="empty-state" id="empty-state" hidden>
+          <p data-i18n="empty">Ühtegi pakkumist ei leitud.</p>
+          <button type="button" id="clear-search" data-i18n="clear">Tühjenda otsing</button>
+        </div>
+        <noscript>Pakkumiste kuvamiseks luba brauseris JavaScript.</noscript>
+      </section>
+
+      <section id="menuud" class="home-menus" aria-labelledby="menus-title">
+        <div class="section-heading">
+          <h2 id="menus-title" data-i18n="menusTitle">Söögikohtade menüüd</h2>
+        </div>
+        <div class="controls home-menu-select">
+          <div>
+            <label for="menu-restaurant" data-i18n="chooseRestaurant">Vali söögikoht</label>
+            <select id="menu-restaurant" aria-controls="home-menu-items"></select>
+          </div>
+        </div>
+        <p class="menu-note" data-i18n="menuNote">Road, hinnad ja kalorid on näitlikud.</p>
+        <ul class="menu-items" id="home-menu-items" aria-live="polite"></ul>
+      </section>
+    </div>
+
+    <section class="page-view" id="kaart" data-view aria-labelledby="map-title" hidden>
+      <h1 id="map-title" tabindex="-1" data-i18n="mapTitle">Tartu kaart</h1>
+      <p class="page-intro" data-i18n="mapIntro">Vali söögikoht kaardilt või nimekirjast. Märkide asukohad on ligikaudsed.</p>
+      <div class="map-layout">
+        <div class="place-search controls">
+          <label for="place-search" data-i18n="placeSearch">Otsi söögikohta või aadressi</label>
+          <div class="search-input">
+            <span class="search-icon" aria-hidden="true"></span>
+            <input id="place-search" type="search" aria-controls="place-list">
+          </div>
+        </div>
+        <div class="map-frame">
+          <div class="restaurant-map" id="restaurant-map" role="group" aria-label="Tartu söögikohad" data-i18n-label="mapGroup"></div>
+          <div class="map-actions">
+            <button type="button" id="map-zoom-in" data-i18n-label="zoomIn" aria-label="Suumi sisse">+</button>
+            <button type="button" id="map-zoom-out" data-i18n-label="zoomOut" aria-label="Suumi välja">−</button>
+            <button type="button" id="map-reset" data-i18n-label="mapReset" aria-label="Näita kogu kaarti">↺</button>
+          </div>
+          <div class="map-status" id="map-status" hidden>
+            <p role="status" data-i18n="mapUnavailable">Tänavaandmeid ei saanud laadida.</p>
+            <button type="button" id="map-retry" data-i18n="mapRetry">Proovi uuesti</button>
+          </div>
+          <a class="map-credit" href="https://www.openstreetmap.org/copyright" data-i18n="attribution">© OpenStreetMapi kaastöölised</a>
+        </div>
+        <div class="map-sidebar">
+          <div class="place-panel" id="place-panel">
+            <div id="map-place" aria-live="polite">
+              <h2 id="place-name" tabindex="-1"></h2>
+              <p id="place-address"></p>
+            </div>
+            <a id="place-link" data-i18n="mapLink" href="https://www.openstreetmap.org/" target="_blank" rel="noopener">Vaata OpenStreetMapis</a>
+          </div>
+          <section class="place-menu" id="place-menu" aria-labelledby="place-menu-title" hidden>
+            <h2 id="place-menu-title" data-i18n="sampleMenu">Näidismenüü</h2>
+            <p class="menu-note" data-i18n="menuNote">Road, hinnad ja kalorid on näitlikud.</p>
+            <ul class="menu-items" id="place-menu-items"></ul>
+          </section>
+          <div class="place-directory">
+            <h2 data-i18n="mapGroup">Tartu söögikohad</h2>
+            <p id="place-count" role="status"></p>
+            <ul id="place-list"></ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="page-view" id="seaded" data-view aria-labelledby="settings-title" hidden>
+      <h1 id="settings-title" tabindex="-1" data-i18n="settings">Seaded</h1>
+      <div class="controls settings-controls">
+        <div>
+          <label for="language" data-i18n="language">Keel</label>
+          <select id="language">
+            <option value="et" lang="et">Eesti</option>
+            <option value="ru" lang="ru">Русский</option>
+            <option value="en" lang="en">English</option>
+          </select>
+        </div>
+        <label class="theme-control" for="dark-mode">
+          <span data-i18n="theme">Tume režiim</span>
+          <input class="theme-switch" type="checkbox" id="dark-mode" role="switch">
+        </label>
+        <div>
+          <label for="default-sort" data-i18n="defaultSort">Pakkumiste vaikimisi järjestus</label>
+          <select id="default-sort"></select>
+        </div>
+        <p id="settings-status" role="status"></p>
+      </div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav" aria-label="Peamenüü" data-i18n-label="nav">
+    <div class="shell nav-inner">
+      <a href="#kodu" aria-current="page"><span class="nav-icon home-icon" aria-hidden="true"></span><span data-i18n="home">Kodu</span></a>
+      <a href="#kaart"><span class="nav-icon pin-icon" aria-hidden="true"></span><span data-i18n="map">Kaart</span></a>
+      <a href="#seaded"><span class="nav-icon settings-icon" aria-hidden="true"></span><span data-i18n="settings">Seaded</span></a>
+    </div>
+  </nav>
+
+  <template id="offer-template">
+    <li class="offer-card">
+      <img class="offer-image" alt="" width="768" height="512">
+      <div class="offer-content">
+        <div class="offer-heading">
+          <p class="restaurant"></p>
+          <h3 class="dish"></h3>
+        </div>
+        <dl class="metrics">
+          <div><dt class="price-label">Hind</dt><dd class="price"></dd></div>
+          <div><dt class="energy-label">Energia</dt><dd class="calories"></dd></div>
+          <div class="unit-metric"><dt class="unit-label">Hind 100 kcal kohta</dt><dd class="unit-price"></dd></div>
+        </dl>
+        <details class="restaurant-details">
+          <summary><span class="summary-label">Söögikoha info</span><span class="summary-icon" aria-hidden="true"></span></summary>
+          <dl class="restaurant-address">
+            <dt class="address-label">Näidisaadress</dt>
+            <dd class="address"></dd>
+          </dl>
+          <p class="description"></p>
+          <a class="offer-menu-link" href="#menuud">Vaata menüüd</a>
+        </details>
+      </div>
+    </li>
+  </template>
+  <template id="menu-row-template">
+    <li class="menu-item">
+      <strong class="menu-dish"></strong>
+      <strong class="menu-price"></strong>
+      <div class="menu-nutrition">
+        <span class="menu-energy"></span>
+        <span aria-hidden="true">·</span>
+        <span class="menu-unit-price"></span>
+      </div>
+    </li>
+  </template>
+</body>
+</html>
